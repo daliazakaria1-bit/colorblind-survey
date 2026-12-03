@@ -323,9 +323,8 @@ details.info summary{cursor:pointer;font-weight:700;color:var(--accent)}
    CONFIG  — edit this block only
    ===================================================================== */
 const CONFIG = {
-  // STEP 1 for real data: paste your Google Apps Script "Web app" URL here (it ends in /exec, see README step 1).
-  // While it is empty the site runs in DEMO mode: nothing is saved anywhere and participants get a CSV download instead.
-  SUBMIT_URL: "https://script.google.com/macros/s/AKfycbwmL7EM4tCirBzFYkSOYau1gaqa7suRCbOKKhydMmAb2Jhn6bgsWylp6zgxkPoiXDWS/exec",
+  // Paste your Google Apps Script "Web app" URL here (see README). Leave "" for demo mode.
+  SUBMIT_URL: "",
   MIN_VIEW_SECONDS: 5,            // time a participant must look at a space before rating
   // Who gives the speech-bubble tips: "mascot" (Wayo, the little pin) or "avatar" (the participant's own avatar,
   // used from the avatar step onward; the welcome and profile screens still show Wayo).
@@ -535,7 +534,6 @@ en:{
  c_agree:"I freely agree to participate in the research project entitled above.",
  c_b:["I confirm that I have read and understand the above study, have had the opportunity to ask questions, and understand what I am expected to do as a volunteer.", "I understand that my participation is voluntary and that I am free to withdraw at any time, without giving any reason, without my rights being affected.", "I would not like my own results reported back to me, understanding that no interpretation may be possible.", "I do agree that photographs and video material recorded during the study may be used for illustration purposes in reports and any subsequent journal articles. This is on the understanding that, effort will be made to preserve my anonymity, this cannot be guaranteed.", "I do agree that samples provided during the study may be stored beyond the study duration for further research. I understand that these samples will be made anonymous and not traceable back to me."],
  c_name:"If you agree with this Survey Consent, please write your name",
- c_int:"Could I have an interview with you through email? If yes, please write your email in the next option",
  g_consent:"Last step! Please read the consent and add your name.",
  brandS:"Colour Vision & Interior Comfort Study", xp:"XP", langBtn:"العربية",
  sta:["Profile","Vision","Space 1","Space 2","Space 3","Space 4","Space 5","Space 6","Compare","Finish"],
@@ -621,7 +619,6 @@ ar:{
  c_agree:"أوافق بحرية على المشاركة في هذا المشروع البحثي.",
  c_b:["أؤكد أنني قد قرأت وفهمت الدراسة المشار إليها أعلاه، وقد أتيحت لي الفرصة لطرح الأسئلة، وفهمت ما يُتوقع مني أن أفعله كمتطوع.", "أنا أفهم أن مشاركتي طوعية وأنني حر في الانسحاب في أي وقت، دون إبداء أي سبب، ودون أن تتأثر حقوقي.", "لا أودّ أن أعرف نتائجي.", "أوافق على أنه يمكن استخدام الصور ومواد الفيديو التي سُجّلت خلال الدراسة لأغراض التوضيح في التقارير والمقالات الصحفية. هذا على أساس أنه، في حين استخدامها، سيتم بذل كل جهد ممكن للحفاظ على عدم الكشف عن هويتي.", "أوافق على أنه يمكن تخزين العينات المقدمة أثناء الدراسة لمدة تتجاوز مدة الدراسة لإجراء مزيد من البحوث."],
  c_name:"إذا كنت توافق على نموذج الموافقة هذا، يرجى كتابة اسمك",
- c_int:"هل يمكنني إجراء مقابلة معك عبر البريد الإلكتروني؟ إذا كانت الإجابة نعم، يرجى كتابة بريدك الإلكتروني في الخانة التالية",
  g_consent:"الخطوة الأخيرة! يرجى قراءة نموذج الموافقة وكتابة اسمك.",
  brandS:"دراسة الرؤية اللونية والراحة في الفراغات الداخلية", xp:"نقاط", langBtn:"English",
  sta:["الملف","الرؤية","فراغ 1","فراغ 2","فراغ 3","فراغ 4","فراغ 5","فراغ 6","مقارنة","النهاية"],
@@ -872,7 +869,7 @@ open(){
   <div class="spread"><button class="btn ghost" data-act="openPrev">${T('back')}</button><button class="btn" data-act="finish">${T('next')} ${ARR}</button></div></div>`;
 },
 consent(){
-  const f=S.fin||{},radio=(val,label)=>`<label class="chip"><input type="radio" name="interview" value="${val}" ${f.interview===val?'checked':''}><span>${label}</span></label>`;
+  const f=S.fin||{};
   return `${signH('star',T('c_h'))}${guide(T('g_consent'))}<div class="panel">
   <div class="logos" dir="ltr"><img src="assets/logo-msa.png" alt="MSA University"><img src="assets/logo-faculty.png" alt="Faculty of Engineering, MSA University"></div>
   <h3 style="margin-top:0">${T('c_title')}</h3>
@@ -881,8 +878,6 @@ consent(){
   <p style="font-weight:700;margin:16px 0 0">${T('c_agree')}</p>
   <ul class="clist">${T('c_b').map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
   <div class="fld" data-f="c_name"><label for="c_name">${T('c_name')}</label><input id="c_name" name="name" type="text" autocomplete="name" value="${esc(f.name)}"><p class="err" hidden></p></div>
-  <div class="fld" data-f="interview"><span class="q">${T('c_int')}</span><div class="chips">${radio('yes',T('yes'))}${radio('no',T('no'))}</div><p class="err" hidden></p></div>
-  <div class="fld" data-f="c_email"><label for="c_email">${T('p_email')} <span class="opt">${T('p_opt')}</span></label><input id="c_email" name="email" type="email" autocomplete="email" inputmode="email" value="${esc(f.email)}"><p class="err" hidden></p></div>
   <div class="spread"><button class="btn ghost" data-act="consentPrev">${T('back')}</button><button class="btn" data-act="submitAll">${T('f_send')} ${ARR}</button></div></div>`;
 },
 done(){
@@ -1063,26 +1058,16 @@ function record(){
   const p=S.profile,v=S.vision,sc=screening(),r={};
   const fin=S.tEnd||Date.now();
   Object.assign(r,{response_id:S.id,language:S.lang,started_at:new Date(S.t0||fin).toISOString(),finished_at:new Date(fin).toISOString(),total_seconds:Math.round((fin-(S.t0||fin))/1000),consent:S.consent?'yes':'no',
-   age_range:(AGES.find(a=>a[0]===p.age_range)||[])[1]||p.age_range,gender:p.gender,faculty:p.faculty==='Other'?('Other: '+(p.faculty_other||'')):(p.faculty||''),university:p.university,
+   age_range:p.age_range,gender:p.gender,faculty:p.faculty==='Other'?('Other: '+(p.faculty_other||'')):(p.faculty||''),university:p.university,
    eye_condition:v.eye==='Other'?('Other: '+(v.eye_other||'')):v.eye,cvd_diagnosed:v.cvd,cvd_type_reported:v.cvd_type,cvd_impact_1to5:v.cvd_impact,
    ishihara_scored_correct:sc.ok,ishihara_scored_total:sc.tot,screening_result:sc.result,screening_line_hint:sc.hint,control_plate_ok:sc.control?'yes':'no'});
   PLATES.forEach((P,i)=>{const a=S.plates[i+1];r['plate_'+(i+1)]=a===N?'nothing':a;r['plate_'+(i+1)+'_key']=P.ans;r['plate_'+(i+1)+'_match']=a===P.ans?1:0});
   for(let n=1;n<=6;n++){r['space'+n+'_look_s']=Math.round((S.viewMs[n]||0)/1000);r['space'+n+'_rate_s']=Math.round((S.rateMs[n]||0)/1000);ITEMS.forEach(it=>{r['s'+n+'_'+it[0]]=(S.spaces[n]||{})[it[0]]??''})}
   OVERALL.forEach(q=>{r['cmp_'+q[0]]=S.overall[q[0]]??''});
-  r.change_one_thing=S.open;r.consent_name=(S.fin&&S.fin.name)||'';r.interview_by_email=(S.fin&&S.fin.interview)||'';r.interview_email=(S.fin&&S.fin.email)||'';r.xp=S.xp;r.avatar=JSON.stringify(S.avatar);
+  r.change_one_thing=S.open;r.consent_name=(S.fin&&S.fin.name)||'';r.xp=S.xp;r.avatar=JSON.stringify(S.avatar);
   return r;
 }
 function csv(r){const k=Object.keys(r);const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"';return '﻿'+k.map(q).join(',')+'\n'+k.map(a=>q(r[a])).join(',')}
-const PENDING_KEY=CONFIG.STORAGE_KEY+'_pending';
-const pendingGet=()=>{try{return JSON.parse(localStorage.getItem(PENDING_KEY)||'[]')}catch(e){return[]}};
-const pendingSet=a=>{try{localStorage.setItem(PENDING_KEY,JSON.stringify(a))}catch(e){}};
-const postRecord=r=>fetch(CONFIG.SUBMIT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(r)});
-/* Responses that could not be sent (no signal, etc.) are kept on the device and re-sent automatically. The sheet ignores repeats. */
-async function flushPending(){
-  if(!CONFIG.SUBMIT_URL)return;const q=pendingGet();if(!q.length)return;const left=[];
-  for(const r of q){try{await postRecord(r)}catch(e){left.push(r)}}
-  pendingSet(left);
-}
 async function submit(){
   const st=$('#status');const r=record();
   if(!CONFIG.SUBMIT_URL){
@@ -1090,13 +1075,9 @@ async function submit(){
   }
   st.innerHTML=`<span class="spin"></span> ${T('d_saving')}`;
   try{
-    await postRecord(r);
-    pendingSet(pendingGet().filter(x=>x.response_id!==r.response_id));
+    await fetch(CONFIG.SUBMIT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(r)});
     S.submitted=true;save();st.innerHTML=`<span>✓ ${T('d_ok')}</span>`;
-  }catch(e){
-    const q=pendingGet();if(!q.some(x=>x.response_id===r.response_id)){q.push(r);pendingSet(q)}
-    st.innerHTML=`<div>${T('d_fail')}</div><button class="btn dark" data-act="retry">${T('d_retry')}</button>`;
-  }
+  }catch(e){st.innerHTML=`<div>${T('d_fail')}</div><button class="btn dark" data-act="retry">${T('d_retry')}</button><button class="btn ghost" data-act="dl">${T('d_dl')}</button>`}
 }
 
 /* =====================================================================
@@ -1158,8 +1139,8 @@ const ACT={
  },
  consentPrev(){go('open')},
  submitAll(){
-  clearErrs();const f=S.fin||{},R=T('req'),em=(f.email||'').trim();
-  const list=[['c_name',(f.name||'').trim().length<2?R:''],['interview',!f.interview?R:''],['c_email',em&&!/^\S+@\S+\.\S+$/.test(em)?T('reqe'):'']];
+  clearErrs();const f=S.fin||{},R=T('req');
+  const list=[['c_name',(f.name||'').trim().length<2?R:'']];
   if(firstBad(list))return;
   if(!S.flags.finXP){S.flags.finXP=1;S.xp+=30+100}S.tEnd=S.tEnd||Date.now();go('done');submit();
  },
@@ -1188,7 +1169,7 @@ document.addEventListener('keydown',e=>{
 $('#langBtn').addEventListener('click',()=>{S.lang=S.lang==='ar'?'en':'ar';save();render()});
 
 /* boot */
-(function(){const s=loadSaved();if(s&&s.lang)S.lang=s.lang;render();window.__S=()=>S;window.__ACT=ACT;flushPending();window.addEventListener('online',flushPending)})();
+(function(){const s=loadSaved();if(s&&s.lang)S.lang=s.lang;render();window.__S=()=>S;window.__ACT=ACT})();
 </script>
 </body>
 </html>
