@@ -192,6 +192,13 @@ details.info summary{cursor:pointer;font-weight:700;color:var(--accent)}
 .sw b{display:none;position:absolute;top:-8px;inset-inline-end:-6px;background:var(--sun);color:var(--on-light);width:20px;height:20px;border-radius:50%;font-size:12px;line-height:20px;text-align:center}
 @media(max-width:560px){.av-wrap{grid-template-columns:1fr}.av-big{position:static;display:flex;justify-content:center}}
 
+.rv-score{font-size:22px;margin:6px 0 14px}
+.rv-list{display:grid;gap:10px;margin-bottom:16px}
+.rv{display:flex;gap:14px;align-items:center;padding:12px;border-radius:16px;border:2px solid}
+.rv.ok{background:rgba(30,150,80,.28);border-color:#5EE096}
+.rv.no{background:rgba(200,40,50,.30);border-color:#FF8A8A}
+.rv img{width:96px;height:96px;border-radius:50%;background:#fff;flex:none}
+.rv-tag{font-weight:800;margin-inline-start:8px}
 /* ----- plates (neutral light surface on purpose: keeps the colour test unbiased) ----- */
 .plate-box{display:grid;place-items:center;background:#F7F6FB;border:1px solid var(--glass-line);border-radius:28px;padding:18px;box-shadow:0 0 0 6px rgba(255,255,255,.08),0 24px 60px rgba(14,4,22,.45)}
 .plate-box img{width:min(78vw,380px);height:auto;display:block;border-radius:50%;box-shadow:0 0 0 6px #fff,0 0 0 8px #D5D0EE}
@@ -362,9 +369,9 @@ const PLATES = [
   {o:["45",N],ans:"45"},
   {o:["73",N],ans:"73"},
   {o:["74","21"],ans:"74"},
-  {o:["5",N],ans:"5",ns:1,scored:false},
-  {o:["2",N],ans:"2",ns:1,scored:false},
-  {o:["45",N],ans:"45",ns:1,scored:false},
+  {o:["5",N],ans:N,ns:1,scored:false},
+  {o:["2",N],ans:N,ns:1,scored:false},
+  {o:["45",N],ans:N,ns:1,scored:false},
   {o:["5","35","3"],ans:"35"},
   {o:["both","purple","red"],ans:"both",path:true,scored:false},
   {o:["both","purple","red"],ans:"both",path:true,scored:false}
@@ -566,6 +573,7 @@ en:{
  pl_q:"What number do you see in the image?", pl_qp:"What path do you see in the image?", pl_of:"Plate {n} of {m}",
  none:"I see nothing / something else", both:"Purple and red spots", purple:"Only the purple line", red:"Only the red line",
  r_h:"Your colour-vision snapshot",
+ q_btn:"Check your answers & score", q_hide:"Hide answers", q_score:"Your score", q_you:"Your answer", q_key:"Correct answer", q_ok:"Correct", q_no:"Wrong", q_plate:"Plate {n}",
  r_typ:"Your answers match the most common pattern of typical colour vision on the screening plates.",
  r_bord:"You gave different answers from the typical pattern on a few plates.",
  r_pos:"Your answers differed from the typical pattern on several plates. This can point to a colour vision difference, most often red–green.",
@@ -651,6 +659,7 @@ ar:{
  pl_q:"ما الرقم الذي تراه في الصورة؟", pl_qp:"ما المسار الذي تراه في الصورة؟", pl_of:"اللوحة {n} من {m}",
  none:"لا أرى شيئًا / أرى شيئًا آخر", both:"نقاط بنفسجية وحمراء", purple:"الخط البنفسجي فقط", red:"الخط الأحمر فقط",
  r_h:"لمحة عن رؤيتك اللونية",
+ q_btn:"راجع إجاباتك ودرجتك", q_hide:"إخفاء الإجابات", q_score:"درجتك", q_you:"إجابتك", q_key:"الإجابة الصحيحة", q_ok:"صحيحة", q_no:"خاطئة", q_plate:"لوحة {n}",
  r_typ:"تتوافق إجاباتك مع النمط الأكثر شيوعًا للرؤية اللونية الطبيعية في لوحات الفحص.",
  r_bord:"اختلفت إجاباتك عن النمط المعتاد في بضع لوحات.",
  r_pos:"اختلفت إجاباتك عن النمط المعتاد في عدة لوحات. قد يشير ذلك إلى اختلاف في الرؤية اللونية، وغالبًا من النوع أحمر–أخضر.",
@@ -888,6 +897,8 @@ done(){
   <div class="panel"><h3>${T('d_h')}</h3><p>${T('d_thanks')}</p>
    <div class="note"><b>${T('d_snap')}:</b> ${sc.result==='typical'?T('r_typ'):(sc.result==='borderline'?T('r_bord'):T('r_pos'))}<br><span class="fine">${T('r_note')}</span></div>
    <div class="status" id="status" aria-live="polite"></div>
+   <div style="margin:14px 0"><button class="btn" data-act="review" aria-expanded="false" aria-controls="review">${T('q_btn')}</button></div>
+   <div id="review" hidden></div>
    <div class="spread"><button class="btn ghost" data-act="newResp">${T('d_new')}</button><span></span></div></div>`;
 }
 };
@@ -1041,6 +1052,12 @@ function initPano(p){
 function destroyPano(){try{pano&&pano.destroy()}catch(e){}pano=null}
 
 /* ---------- scoring ---------- */
+function quizScore(){return PLATES.filter((P,i)=>S.plates[i+1]===P.ans).length}
+function ansLabel(P,v){return v===undefined?'—':(v===N?T(P.ns?'none1':'none'):(P.path?T(v):v))}
+function reviewHTML(){
+  return `<div class="rv-score">${T('q_score')}: <b dir="ltr">${quizScore()} / ${PLATES.length}</b></div><div class="rv-list">${PLATES.map((P,i)=>{const a=S.plates[i+1],ok=a===P.ans;
+    return `<div class="rv ${ok?'ok':'no'}"><img src="assets/plates/p${i+1}.jpg" alt="" width="96" height="96" loading="lazy"><div><b>${T('q_plate',{n:i+1})}</b> <span class="rv-tag">${ok?'✓ '+T('q_ok'):'✗ '+T('q_no')}</span><div>${T('q_you')}: <b>${esc(ansLabel(P,a))}</b></div><div>${T('q_key')}: <b>${esc(ansLabel(P,P.ans))}</b></div></div></div>`}).join('')}</div>`;
+}
 function screening(){
   let ok=0,tot=0,miss=0,control=true;let hint='';
   PLATES.forEach((P,i)=>{
@@ -1060,7 +1077,7 @@ function record(){
   Object.assign(r,{response_id:S.id,language:S.lang,started_at:new Date(S.t0||fin).toISOString(),finished_at:new Date(fin).toISOString(),total_seconds:Math.round((fin-(S.t0||fin))/1000),consent:S.consent?'yes':'no',
    age_range:p.age_range,gender:p.gender,faculty:p.faculty==='Other'?('Other: '+(p.faculty_other||'')):(p.faculty||''),university:p.university,
    eye_condition:v.eye==='Other'?('Other: '+(v.eye_other||'')):v.eye,cvd_diagnosed:v.cvd,cvd_type_reported:v.cvd_type,cvd_impact_1to5:v.cvd_impact,
-   ishihara_scored_correct:sc.ok,ishihara_scored_total:sc.tot,screening_result:sc.result,screening_line_hint:sc.hint,control_plate_ok:sc.control?'yes':'no'});
+   ishihara_scored_correct:sc.ok,ishihara_scored_total:sc.tot,screening_result:sc.result,quiz_score_20:quizScore(),screening_line_hint:sc.hint,control_plate_ok:sc.control?'yes':'no'});
   PLATES.forEach((P,i)=>{const a=S.plates[i+1];r['plate_'+(i+1)]=a===N?'nothing':a;r['plate_'+(i+1)+'_key']=P.ans;r['plate_'+(i+1)+'_match']=a===P.ans?1:0});
   for(let n=1;n<=6;n++){r['space'+n+'_look_s']=Math.round((S.viewMs[n]||0)/1000);r['space'+n+'_rate_s']=Math.round((S.rateMs[n]||0)/1000);ITEMS.forEach(it=>{r['s'+n+'_'+it[0]]=(S.spaces[n]||{})[it[0]]??''})}
   OVERALL.forEach(q=>{r['cmp_'+q[0]]=S.overall[q[0]]??''});
@@ -1145,6 +1162,7 @@ const ACT={
   if(!S.flags.finXP){S.flags.finXP=1;S.xp+=30+100}S.tEnd=S.tEnd||Date.now();go('done');submit();
  },
  retry(){submit()},
+ review(b){const x=$('#review'),open=x.hidden;if(open)x.innerHTML=reviewHTML();x.hidden=!open;b.textContent=T(open?'q_hide':'q_btn');b.setAttribute('aria-expanded',open)},
  dl(){const r=window.__lastRecord||record();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv(r)],{type:'text/csv;charset=utf-8'}));a.download='response-'+S.id.slice(0,8)+'.csv';a.click()},
  newResp(){ACT.restart()}
 };
